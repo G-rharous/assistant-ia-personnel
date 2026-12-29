@@ -7,6 +7,15 @@ android {
     namespace = "fr.assistant.personnel"
     compileSdk = 35
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     defaultConfig {
         applicationId = "fr.assistant.personnel"
         minSdk = 23
