@@ -12,14 +12,19 @@ Le dépôt initial ne contenait que ce README (aucun code ni dépendance applica
 
 ## Application Android
 
-Ouvrir `android/` dans Android Studio, ou compiler en local avec JDK 17 et Android SDK 35 :
+Ouvrir `android/` dans Android Studio, ou compiler et tester en local avec JDK 17 et Android SDK 35 :
 
 ```sh
 cd android
+./gradlew testDebugUnitTest
 ./gradlew assembleDebug
 ```
 
-L'APK sera créé dans `android/app/build/outputs/apk/debug/app-debug.apk`. À la première utilisation, autoriser le microphone. La reconnaissance vocale utilise le service configuré sur l'appareil et peut dépendre de sa disponibilité/réseau. Les commandes ouvrent WhatsApp, Chrome, YouTube ou les paramètres; les applications absentes affichent un message.
+L'APK sera créé dans `android/app/build/outputs/apk/debug/app-debug.apk`. À la première utilisation, autoriser le microphone. La reconnaissance vocale utilise le service configuré sur l'appareil et peut dépendre de sa disponibilité/réseau. La phrase reconnue va au fournisseur IA choisi, puis seule une réponse JSON strictement validée peut ouvrir WhatsApp, Chrome, YouTube ou les paramètres, lancer une recherche Web, ou demander au système une alarme/un minuteur. Les actions ou champs inconnus sont refusés.
+
+**Fournisseur Android par défaut :** Ollama à `http://localhost:11434/v1`, modèle `llama3.2`. Il faut installer Ollama et le modèle localement; rien n'est embarqué dans l'APK. Dans un émulateur Android, l'hôte est généralement accessible via `http://10.0.2.2:11434/v1`. L'autre choix, **API compatible configurée par moi**, n'envoie rien tant que vous n'avez pas sélectionné ce fournisseur et enregistré son adresse. Une API en ligne doit utiliser HTTPS; sa clé est facultative et aucune clé n'est codée en dur. Vérifiez que le service choisi est gratuit pour respecter le budget. Les réglages, dont la clé, restent dans les préférences privées de l'application Android (non chiffrées); évitez les appareils partagés. Le trafic HTTP est autorisé pour prendre en charge Ollama local : n'utilisez que des adresses de confiance. Les recherches Web n'ont lieu que si l'action `rechercher` est validée et ouvrent une recherche Google dans le navigateur.
+
+La reconnaissance vocale privilégie le service Android **sur appareil** lorsqu'il est disponible. Sinon, le service vocal système reste désactivé jusqu'à ce que l'option correspondante soit cochée dans Paramètres IA; ce service peut envoyer l'audio via le réseau selon sa configuration.
 
 ## Interface Web
 
