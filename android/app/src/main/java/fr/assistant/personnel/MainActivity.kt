@@ -182,7 +182,7 @@ class MainActivity : Activity() {
             text = "Adresse de base"
         }, matchWidth())
         addressInput = EditText(this).apply {
-            singleLine = true
+            maxLines = 1
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             hint = "https://votre-api.example/v1"
             setText(
@@ -198,7 +198,7 @@ class MainActivity : Activity() {
             text = "Modèle"
         }, matchWidth())
         modelInput = EditText(this).apply {
-            singleLine = true
+            maxLines = 1
             hint = "llama3.2"
             setText(
                 preferences.getString(
@@ -213,7 +213,7 @@ class MainActivity : Activity() {
             text = "Clé API (facultative)"
         }, matchWidth())
         keyInput = EditText(this).apply {
-            singleLine = true
+            maxLines = 1
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setText(preferences.getString(KEY_API_KEY, ""))
         }
