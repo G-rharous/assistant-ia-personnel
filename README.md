@@ -41,7 +41,8 @@ Aucun compte n'est connecté, aucune clé n'est incluse et aucun service n'est d
 1. Créer un dépôt et pousser une branche; choisir la visibilité souhaitée.
 2. Dans **Settings → Actions → General**, activer les workflows nécessaires et limiter les permissions par défaut.
 3. Le workflow Android de ce dépôt s'exécute sur les pushes et pull requests vers `main` ainsi que manuellement; récupérer `assistant-ia-personnel-debug-apk` depuis l'onglet Actions.
-4. Pour une future intégration API, créer une GitHub App avec les seules permissions requises, puis stocker ses secrets dans **Settings → Secrets and variables → Actions**. Ne jamais placer un jeton dans le code ou le navigateur.
+4. GitHub Pages publie uniquement `web/` depuis `feature/assistant-vocal` lorsqu'un commit commence par `deploy-pages:`. Le site publié est public; le dépôt reste privé. GitHub Pages sur un dépôt privé nécessite un forfait GitHub Pro/Team/Enterprise. Si le compte n'y a pas déjà accès, le workflow échouera sans modifier la visibilité du dépôt; ne souscrivez pas à un forfait payant pour ce projet.
+5. Pour une future intégration API, créer une GitHub App avec les seules permissions requises, puis stocker ses secrets dans **Settings → Secrets and variables → Actions**. Ne jamais placer un jeton dans le code ou le navigateur.
 
 ### Cloudflare
 
