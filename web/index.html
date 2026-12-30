@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Assistant IA personnel gratuit, avec discussion et commandes vocales en français.">
+  <title>Assistant — Espace personnel</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="mobile-sidebar" class="sidebar" aria-label="Navigation">
+      <a class="brand" href="#" aria-label="Assistant, accueil">
+        <span class="brand-mark">✦</span>
+        <span>assistant<span class="brand-light">.ia</span></span>
+      </a>
+      <button class="new-chat" id="new-chat" type="button"><span>＋</span> Nouvelle discussion</button>
+      <p class="side-label">ESPACE</p>
+      <nav class="side-nav">
+        <button class="nav-link active" data-page="chat" type="button"><span>◫</span> Discussion</button>
+        <button class="nav-link" data-page="settings" type="button"><span>⚙</span> Paramètres</button>
+      </nav>
+      <div class="history-heading">
+        <p class="side-label">RÉCENT</p>
+        <button id="clear-history" class="icon-button" type="button" aria-label="Effacer l'historique" title="Effacer l'historique">⌫</button>
+      </div>
+      <div id="history-list" class="history-list" aria-label="Historique des discussions"></div>
+      <div class="sidebar-bottom">
+        <span class="online-dot"></span>
+        <span>Vos données restent ici</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">✦</span> assistant.ia</div>
+        <div class="topbar-meta">
+          <span class="privacy-badge"><span class="online-dot"></span> Espace privé</span>
+          <button id="mobile-menu" class="mobile-menu" type="button" aria-expanded="false" aria-controls="mobile-sidebar">Menu</button>
+        </div>
+      </header>
+
+      <section id="chat-page" class="page chat-page">
+        <div id="welcome" class="welcome">
+          <div class="welcome-icon">✦</div>
+          <p class="eyebrow">VOTRE ASSISTANT PERSONNEL</p>
+          <h1>Bonjour, que puis-je<br><span>faire pour vous ?</span></h1>
+          <p class="welcome-copy">Posez une question ou démarrez une conversation à la voix.</p>
+          <div class="suggestions">
+            <button type="button" class="suggestion" data-prompt="Aide-moi à organiser ma journée"><span>☀</span> Organiser ma journée</button>
+            <button type="button" class="suggestion" data-prompt="Explique-moi un sujet simplement"><span>✧</span> Apprendre quelque chose</button>
+          </div>
+        </div>
+        <div id="messages" class="messages" aria-live="polite" aria-label="Messages de la discussion"></div>
+        <div class="composer-wrap">
+          <p id="voice-status" class="voice-status" aria-live="polite"></p>
+          <form id="chat-form" class="composer">
+            <textarea id="message-input" rows="1" placeholder="Écrivez votre message…" aria-label="Votre message"></textarea>
+            <div class="composer-actions">
+              <span class="composer-hint">Entrée pour envoyer · Maj + Entrée pour une ligne</span>
+              <div class="action-buttons">
+                <button id="microphone" class="mic-button" type="button" aria-label="Dicter un message" title="Dicter en français">🎙</button>
+                <button id="send-button" class="send-button" type="submit" aria-label="Envoyer le message" title="Envoyer">↑</button>
+              </div>
+            </div>
+          </form>
+          <p class="disclaimer">L'IA peut se tromper. Vérifiez les informations importantes.</p>
+        </div>
+      </section>
+
+      <section id="settings-page" class="page settings-page" hidden>
+        <div class="settings-content">
+          <p class="eyebrow">PERSONNALISATION</p>
+          <h1>Paramètres</h1>
+          <p class="settings-intro">Choisissez une API compatible. Rien n'est appelé avant que vous envoyiez un message.</p>
+          <form id="settings-form" class="settings-card">
+            <label for="api-url">URL de l'API <span class="required">Requis</span></label>
+            <input id="api-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" autocomplete="url" required>
+            <p class="field-help">Point d'accès compatible avec le format OpenAI Chat Completions. Un serveur local tel qu'Ollama permet un usage sans frais de service.</p>
+            <label for="model-name">Nom du modèle</label>
+            <input id="model-name" type="text" placeholder="Ex. llama3.2" autocomplete="off">
+            <label for="api-key">Clé API <span class="optional">Facultatif</span></label>
+            <input id="api-key" type="password" placeholder="Seulement si votre serveur l'exige" autocomplete="new-password">
+            <p class="field-help">La clé est conservée dans le stockage local de ce navigateur. Évitez les appareils partagés.</p>
+            <div class="settings-actions">
+              <button class="save-button" type="submit">Enregistrer les paramètres</button>
+              <span id="settings-status" role="status"></span>
+            </div>
+          </form>
+          <div class="privacy-note"><span>◎</span><p><strong>Confidentialité</strong><br>Vos conversations et paramètres sont enregistrés dans ce navigateur. Les messages sont envoyés uniquement à l'URL configurée ci-dessus.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button id="nav-overlay" class="nav-overlay" type="button" aria-label="Fermer le menu" hidden></button>
+</body>
+</html>
