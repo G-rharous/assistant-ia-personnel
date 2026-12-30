@@ -3,12 +3,19 @@ package fr.assistant.personnel
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -17,9 +24,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.IOException
 
 class WebAssistantActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var errorView: LinearLayout
     private var recognizer: SpeechRecognizer? = null
     private var permissionPending = false
     private var isListening = false
@@ -37,8 +46,19 @@ class WebAssistantActivity : Activity() {
             addJavascriptInterface(VoiceBridge(), BRIDGE_NAME)
             webViewClient = LocalSiteClient()
         }
-        setContentView(webView)
-        webView.loadUrl(SITE_URL)
+        errorView = buildErrorView()
+        val container = FrameLayout(this).apply {
+            addView(webView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+            addView(errorView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+        }
+        setContentView(container)
+        loadLocalSite()
     }
 
     override fun onRequestPermissionsResult(
@@ -160,6 +180,60 @@ class WebAssistantActivity : Activity() {
         }
     }
 
+    private fun loadLocalSite() {
+        errorView.visibility = View.GONE
+        val html = try {
+            assets.open("index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } catch (_: IOException) {
+            showLoadError()
+            return
+        }
+        webView.loadDataWithBaseURL(
+            SITE_BASE_URL,
+            html,
+            "text/html",
+            "UTF-8",
+            null
+        )
+    }
+
+    private fun buildErrorView() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(28), dp(28), dp(28), dp(28))
+        setBackgroundColor(Color.rgb(16, 21, 34))
+        addView(TextView(this@WebAssistantActivity).apply {
+            text = "Impossible d'ouvrir l'interface"
+            textSize = 22f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        addView(TextView(this@WebAssistantActivity).apply {
+            text = "Vérifiez que les fichiers Web sont présents dans l'APK, puis réessayez."
+            textSize = 15f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(18))
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        addView(Button(this@WebAssistantActivity).apply {
+            text = "Réessayer"
+            setOnClickListener { loadLocalSite() }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+    }
+
+    private fun showLoadError() {
+        errorView.visibility = View.VISIBLE
+    }
+
     private fun stopListening() {
         if (!isListening) return
         recognizer?.stopListening()
@@ -205,7 +279,7 @@ class WebAssistantActivity : Activity() {
             }
 
             val assetPath = uri.path.orEmpty().removePrefix("/").ifEmpty { "index.html" }
-            if (assetPath !in SITE_ASSETS) {
+            if (assetPath !in SITE_ASSETS || assetPath == "index.html") {
                 return notFound()
             }
             return try {
@@ -233,6 +307,15 @@ class WebAssistantActivity : Activity() {
             return uri.host != SITE_HOST || uri.scheme != "http"
         }
 
+        override fun onReceivedError(
+            view: WebView?,
+            request: WebResourceRequest,
+            error: android.webkit.WebResourceError
+        ) {
+            super.onReceivedError(view, request, error)
+            if (request.isForMainFrame) runOnUiThread { showLoadError() }
+        }
+
         private fun notFound() = WebResourceResponse(
             "text/plain",
             "UTF-8",
@@ -245,11 +328,13 @@ class WebAssistantActivity : Activity() {
 
     private companion object {
         const val SITE_HOST = "assistant.local"
-        const val SITE_URL = "http://assistant.local/"
+        const val SITE_BASE_URL = "http://assistant.local/"
         const val BRIDGE_NAME = "AndroidVoiceBridge"
         const val REQUEST_AUDIO = 43
         const val PREFERENCES_NAME = "assistant_vocal_settings"
         const val KEY_ALLOW_SYSTEM_SPEECH = "allow_system_speech"
         val SITE_ASSETS = setOf("index.html", "styles.css", "app.js")
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
