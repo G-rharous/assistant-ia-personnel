@@ -109,6 +109,8 @@ button { color: inherit; }
 .topbar { display: flex; justify-content: flex-end; align-items: center; height: 68px; padding: 0 38px; }
 .privacy-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 20px; color: #9eabc0; font-size: 12px; }
 .mobile-brand { display: none; }
+.mobile-menu { display: none; }
+.nav-overlay { display: none; }
 .page { flex: 1; }
 .chat-page { display: flex; flex-direction: column; align-items: center; padding: 16px 28px 20px; }
 .welcome { width: min(100%, 700px); margin: auto 0 25px; text-align: center; }
@@ -173,6 +175,13 @@ h1 { margin: 12px 0; font: 700 clamp(29px, 4vw, 42px)/1.2 "Segoe UI", sans-serif
   .topbar { justify-content: space-between; height: 58px; padding: 0 17px; }
   .mobile-brand { display: flex; align-items: center; gap: 8px; font: 700 15px "Segoe UI", sans-serif; }
   .mobile-brand .brand-mark { width: 25px; height: 25px; border-radius: 8px; font-size: 16px; }
+  .topbar-meta { gap: 7px; }
+  .privacy-badge { padding: 6px 8px; font-size: 10px; }
+  .mobile-menu { display: inline-flex; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; }
+  .sidebar { position: fixed; z-index: 20; inset: 0 auto 0 0; width: min(280px, 85vw); height: 100dvh; overflow-y: auto; box-shadow: 16px 0 40px rgba(0, 0, 0, .35); }
+  body.menu-open .sidebar { display: flex; }
+  body.menu-open #nav-overlay { display: block; position: fixed; z-index: 19; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(3, 6, 12, .65); }
+  body.menu-open { overflow: hidden; }
   .chat-page { min-height: calc(100vh - 58px); padding: 10px 15px 15px; }
   .welcome { margin: auto 0 20px; }
   h1 { letter-spacing: -1px; }

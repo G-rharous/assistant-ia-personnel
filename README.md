@@ -6,7 +6,7 @@ Assistant IA personnel gratuit Android + Web avec commandes vocales, automatisat
 
 Le dépôt initial ne contenait que ce README (aucun code ni dépendance applicative). Il évolue vers :
 
-- `android/` : application native Kotlin, Android SDK/Gradle, reconnaissance vocale système `fr-FR`.
+- `android/` : APK Android Kotlin avec accueil, assistant vocal natif et interface Web embarquée.
 - `web/` : interface HTML/CSS/JavaScript sans framework ni dépendance externe.
 - `.github/workflows/android.yml` : compilation Android et publication de l'APK debug comme artefact GitHub Actions.
 
@@ -20,7 +20,9 @@ cd android
 ./gradlew assembleDebug
 ```
 
-L'APK sera créé dans `android/app/build/outputs/apk/debug/app-debug.apk`. À la première utilisation, autoriser le microphone. La reconnaissance vocale utilise le service configuré sur l'appareil et peut dépendre de sa disponibilité/réseau. La phrase reconnue va au fournisseur IA choisi, puis seule une réponse JSON strictement validée peut ouvrir WhatsApp, Chrome, YouTube ou les paramètres, lancer une recherche Web, ou demander au système une alarme/un minuteur. Les actions ou champs inconnus sont refusés.
+L'APK sera créé dans `android/app/build/outputs/apk/debug/app-debug.apk`. Il inclut les fichiers `web/` comme ressources locales et propose au démarrage l'interface de discussion et l'assistant vocal natif. L'APK du workflow GitHub Actions est un APK debug : télécharger `assistant-ia-personnel-debug-apk` depuis une exécution réussie et ouvrir l'APK sur le téléphone. À la première utilisation, autoriser le microphone si nécessaire. La reconnaissance vocale privilégie le service sur appareil et peut dépendre de sa disponibilité/réseau. La phrase reconnue dans l'assistant vocal natif va au fournisseur IA choisi, puis seule une réponse JSON strictement validée peut ouvrir WhatsApp, Chrome, YouTube ou les paramètres, lancer une recherche Web, ou demander au système une alarme/un minuteur. Les actions ou champs inconnus sont refusés.
+
+Dans l'interface Web embarquée, le bouton **Menu** donne accès aux discussions récentes et aux paramètres, y compris sur petit écran. La dictée y passe par la reconnaissance native en `fr-FR`; elle privilégie le mode sur appareil et ne passe au service vocal système que si vous l'avez explicitement autorisé dans les paramètres de l'assistant vocal.
 
 **Fournisseur Android par défaut :** Ollama à `http://localhost:11434/v1`, modèle `llama3.2`. Il faut installer Ollama et le modèle localement; rien n'est embarqué dans l'APK. Dans un émulateur Android, l'hôte est généralement accessible via `http://10.0.2.2:11434/v1`. L'autre choix, **API compatible configurée par moi**, n'envoie rien tant que vous n'avez pas sélectionné ce fournisseur et enregistré son adresse. Une API en ligne doit utiliser HTTPS; sa clé est facultative et aucune clé n'est codée en dur. Vérifiez que le service choisi est gratuit pour respecter le budget. Les réglages, dont la clé, restent dans les préférences privées de l'application Android (non chiffrées); évitez les appareils partagés. Le trafic HTTP est autorisé pour prendre en charge Ollama local : n'utilisez que des adresses de confiance. Les recherches Web n'ont lieu que si l'action `rechercher` est validée et ouvrent une recherche Google dans le navigateur.
 
@@ -30,7 +32,7 @@ La reconnaissance vocale privilégie le service Android **sur appareil** lorsqu'
 
 Ouvrir `web/index.html` dans un navigateur moderne, ou servir le dossier avec un serveur statique. Le microphone repose sur l'API Web Speech (principalement prise en charge par Chromium) et peut nécessiter un contexte sécurisé (`https://` ou `localhost`).
 
-Dans **Paramètres**, configurer une URL d'API compatible avec le format OpenAI Chat Completions, un modèle, et facultativement une clé. Aucun fournisseur payant n'est imposé. Pour rester à 0 FCFA, on peut utiliser un serveur local tel qu'Ollama avec un modèle gratuit (URL locale et modèle installé); il faut autoriser le CORS du serveur pour l'origine Web choisie. L'interface ne fournit pas de serveur IA et n'envoie pas de requête sans configuration. L'historique, les paramètres et la clé sont stockés uniquement dans le `localStorage` de ce navigateur; ne saisissez pas une clé sensible sur un appareil partagé.
+Dans **Menu → Paramètres**, configurer une URL d'API compatible avec le format OpenAI Chat Completions, un modèle, et facultativement une clé. Aucun fournisseur payant n'est imposé. Pour Ollama sur le même téléphone, utiliser `http://127.0.0.1:11434/v1/chat/completions` et le nom du modèle installé. L'interface Android native appelle Ollama sans navigateur; pour l'interface Web embarquée, Ollama doit aussi autoriser l'origine `http://assistant.local` dans sa configuration CORS, par exemple via `OLLAMA_ORIGINS=http://assistant.local` avant de lancer `ollama serve`. L'interface ne fournit pas de serveur IA et n'envoie pas de requête sans configuration. L'historique, les paramètres et la clé sont stockés uniquement dans le stockage local de l'application/navigateur; ne saisissez pas une clé sensible sur un appareil partagé.
 
 ## Connecteurs (préparation manuelle seulement)
 

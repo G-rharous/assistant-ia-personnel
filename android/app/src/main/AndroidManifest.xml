@@ -13,12 +13,20 @@
 
     <application
         android:allowBackup="false"
-        android:label="Assistant vocal"
+        android:icon="@drawable/ic_assistant"
+        android:label="Assistant IA personnel"
+        android:roundIcon="@drawable/ic_assistant"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".WebAssistantActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

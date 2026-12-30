@@ -21,6 +21,7 @@ function readState() {
 let state = readState();
 let busy = false;
 let recognition = null;
+let nativeListening = false;
 const $ = (selector) => document.querySelector(selector);
 const chatPage = $("#chat-page");
 const settingsPage = $("#settings-page");
@@ -48,6 +49,7 @@ function renderHistory() {
     button.textContent = chat.title || "Nouvelle discussion";
     button.title = button.textContent;
     button.addEventListener("click", () => {
+      setMenuOpen(false);
       state.activeId = chat.id;
       persist();
       showPage("chat");
@@ -98,6 +100,12 @@ function showPage(page) {
   if (!isChat) fillSettings();
 }
 
+function setMenuOpen(open) {
+  document.body.classList.toggle("menu-open", open);
+  $("#mobile-menu").setAttribute("aria-expanded", String(open));
+  $("#nav-overlay").hidden = !open;
+}
+
 function fillSettings() {
   $("#api-url").value = state.settings.url;
   $("#model-name").value = state.settings.model;
@@ -109,6 +117,7 @@ function newChat() {
   state.chats.push(chat);
   state.activeId = chat.id;
   persist();
+  setMenuOpen(false);
   showPage("chat");
   render();
   input.focus();
@@ -201,7 +210,17 @@ $("#clear-history").addEventListener("click", () => {
   render();
 });
 document.querySelectorAll(".nav-link").forEach((button) => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    setMenuOpen(false);
+    showPage(button.dataset.page);
+  });
+});
+$("#mobile-menu").addEventListener("click", () => {
+  setMenuOpen(!document.body.classList.contains("menu-open"));
+});
+$("#nav-overlay").addEventListener("click", () => setMenuOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenuOpen(false);
 });
 document.querySelectorAll(".suggestion").forEach((button) => {
   button.addEventListener("click", () => {
@@ -230,7 +249,34 @@ $("#settings-form").addEventListener("submit", (event) => {
 });
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+window.assistantNativeSpeechStatus = (message) => {
+  voiceStatus.textContent = message;
+};
+window.assistantNativeSpeechResult = (text) => {
+  nativeListening = false;
+  $("#microphone").classList.remove("listening");
+  input.value = text;
+  input.dispatchEvent(new Event("input"));
+  voiceStatus.textContent = "Texte dicté. Appuyez sur Envoyer pour continuer.";
+  input.focus();
+};
+window.assistantNativeSpeechError = (message) => {
+  nativeListening = false;
+  $("#microphone").classList.remove("listening");
+  voiceStatus.textContent = message;
+};
 $("#microphone").addEventListener("click", () => {
+  if (window.AndroidVoiceBridge) {
+    if (nativeListening) {
+      window.AndroidVoiceBridge.stopListening();
+      return;
+    }
+    nativeListening = true;
+    $("#microphone").classList.add("listening");
+    voiceStatus.textContent = "Préparation du microphone…";
+    window.AndroidVoiceBridge.startListening();
+    return;
+  }
   if (!SpeechRecognition) {
     voiceStatus.textContent = "La dictée vocale n'est pas prise en charge par ce navigateur.";
     return;

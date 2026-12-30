@@ -7,6 +7,8 @@ android {
     namespace = "fr.assistant.personnel"
     compileSdk = 35
 
+    sourceSets.getByName("main").assets.srcDir("../../web")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

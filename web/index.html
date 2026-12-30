@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Navigation">
+    <aside id="mobile-sidebar" class="sidebar" aria-label="Navigation">
       <a class="brand" href="#" aria-label="Assistant, accueil">
         <span class="brand-mark">✦</span>
         <span>assistant<span class="brand-light">.ia</span></span>
@@ -36,7 +36,10 @@
     <main class="main-content">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">✦</span> assistant.ia</div>
-        <div class="topbar-meta"><span class="privacy-badge"><span class="online-dot"></span> Espace privé</span></div>
+        <div class="topbar-meta">
+          <span class="privacy-badge"><span class="online-dot"></span> Espace privé</span>
+          <button id="mobile-menu" class="mobile-menu" type="button" aria-expanded="false" aria-controls="mobile-sidebar">Menu</button>
+        </div>
       </header>
 
       <section id="chat-page" class="page chat-page">
@@ -91,5 +94,6 @@
       </section>
     </main>
   </div>
+  <button id="nav-overlay" class="nav-overlay" type="button" aria-label="Fermer le menu" hidden></button>
 </body>
 </html>
